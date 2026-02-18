@@ -1,0 +1,7 @@
+{
+  "name": "Barbearia Clássica System",
+  "description": "A high-end barber shop management system featuring queue control, client subscriptions, and financial analytics.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
