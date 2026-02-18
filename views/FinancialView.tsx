@@ -1,8 +1,10 @@
 
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { BarChart, Bar, XAxis, ResponsiveContainer, Cell, PieChart, Pie } from 'recharts';
 
 const FinancialView: React.FC = () => {
+  const navigate = useNavigate();
   const dailyData = [
     { name: 'Seg', val: 40 },
     { name: 'Ter', val: 60 },
@@ -23,7 +25,10 @@ const FinancialView: React.FC = () => {
     <div className="flex flex-col min-h-screen pb-24">
       <header className="sticky top-0 z-10 bg-background-dark/95 backdrop-blur-sm border-b border-[#39282b] px-4 py-3">
         <div className="flex items-center justify-between">
-          <button className="text-white/70 hover:text-white transition-colors">
+          <button 
+            onClick={() => navigate('/queue')}
+            className="text-white/70 hover:text-white transition-colors"
+          >
             <span className="material-symbols-outlined">arrow_back</span>
           </button>
           <h2 className="text-lg font-bold tracking-tight text-white">Painel Financeiro</h2>

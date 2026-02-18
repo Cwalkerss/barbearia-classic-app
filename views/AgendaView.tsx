@@ -41,9 +41,8 @@ const AgendaView: React.FC<AgendaViewProps> = ({ onLogout }) => {
     '16:30', '17:00', '17:30', '18:00', '18:30', '19:00'
   ];
 
-  const handleLogout = () => {
-    onLogout();
-    navigate('/login');
+  const handleBack = () => {
+    navigate('/queue');
   };
 
   // Formata data para YYYY-MM-DD para comparação no localStorage
@@ -141,11 +140,11 @@ const AgendaView: React.FC<AgendaViewProps> = ({ onLogout }) => {
         <div className="px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button 
-              onClick={handleLogout}
-              className="h-10 w-10 rounded-full bg-surface-dark/50 flex items-center justify-center text-primary border border-primary/20 hover:bg-primary hover:text-white transition-all"
-              title="Sair do sistema"
+              onClick={handleBack}
+              className="h-10 w-10 rounded-full bg-surface-dark/50 flex items-center justify-center text-white border border-white/10 hover:bg-surface-dark transition-all"
+              title="Voltar para a fila"
             >
-              <span className="material-symbols-outlined text-[20px]">logout</span>
+              <span className="material-symbols-outlined text-[24px]">arrow_back</span>
             </button>
             <div className="capitalize">
               <h1 className="text-xl font-bold text-white tracking-tight">Agenda</h1>
@@ -261,7 +260,6 @@ const AgendaView: React.FC<AgendaViewProps> = ({ onLogout }) => {
         </div>
       </main>
 
-      {/* Modal e Botão FAB omitidos para brevidade, mantidos do estado anterior */}
       {isAddModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
           <form onSubmit={handleAddAppointment} className="bg-surface-dark w-full max-w-[400px] rounded-2xl border border-gold/20 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">

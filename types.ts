@@ -20,7 +20,7 @@ export interface ClientSubscriber {
   initials: string;
   lastVisit: string;
   daysRemaining: number;
-  status: 'normal' | 'expiring' | 'warning';
+  status: 'active' | 'expiring' | 'warning' | 'expired' | 'canceled';
 }
 
 export interface Transaction {

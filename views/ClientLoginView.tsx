@@ -23,7 +23,7 @@ const ClientLoginView: React.FC<ClientLoginViewProps> = ({ onLogin }) => {
     <div className="flex flex-col min-h-screen w-full wood-texture">
       {/* Botão Voltar */}
       <button 
-        onClick={() => navigate('/login')}
+        onClick={() => navigate('/queue')}
         className="absolute top-6 left-6 h-10 w-10 rounded-full bg-surface-dark/50 flex items-center justify-center text-white hover:bg-surface-dark transition-colors border border-white/10"
       >
         <span className="material-symbols-outlined">arrow_back</span>

@@ -9,7 +9,7 @@ interface QueueViewProps {
 
 const QueueView: React.FC<QueueViewProps> = ({ onLogout }) => {
   const navigate = useNavigate();
-  // ... (manter estados existentes de activeService e waitingList)
+  
   const [activeService, setActiveService] = useState<QueueItem | null>({
     id: '1',
     name: 'Carlos Silva',
@@ -33,6 +33,16 @@ const QueueView: React.FC<QueueViewProps> = ({ onLogout }) => {
       arrivalTime: '15:15',
       status: 'waiting',
       waitMinutes: 15
+    },
+    {
+      id: '3',
+      name: 'Lucas Mendes',
+      avatar: 'https://ui-avatars.com/api/?name=Lucas+Mendes&background=39282b&color=fff',
+      service: 'Barba',
+      price: 45.00,
+      arrivalTime: '15:30',
+      status: 'waiting',
+      waitMinutes: 30
     }
   ]);
 
@@ -72,7 +82,10 @@ const QueueView: React.FC<QueueViewProps> = ({ onLogout }) => {
   };
 
   const handleStartService = (id: string) => {
-    if (activeService) { showNotification("Já existe um cliente em atendimento!"); return; }
+    if (activeService) { 
+      showNotification("Já existe um cliente em atendimento!"); 
+      return; 
+    }
     const client = waitingList.find(c => c.id === id);
     if (client) {
       setActiveService({ ...client, status: 'active', chair: 'Cadeira 1', barber: 'João Barbeiro', delayMinutes: 0 });
@@ -104,7 +117,7 @@ const QueueView: React.FC<QueueViewProps> = ({ onLogout }) => {
   };
 
   return (
-    <div className="flex flex-col min-h-screen pb-24 relative">
+    <div className="flex flex-col min-h-screen pb-32 relative">
       {notification && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-gold text-background-dark px-6 py-3 rounded-full font-bold shadow-2xl text-sm uppercase">
           {notification}
@@ -129,52 +142,160 @@ const QueueView: React.FC<QueueViewProps> = ({ onLogout }) => {
             <span className="material-symbols-outlined">notifications</span>
           </button>
         </div>
-        {/* ... (manter estatísticas) */}
+        
         <div className="px-4 pb-4 flex gap-3 overflow-x-auto hide-scrollbar">
           <div className="flex-1 bg-surface-dark border border-[#39282b] rounded-lg p-3 min-w-[100px]">
              <span className="text-xs font-medium text-[#b99da1] uppercase">Na Fila</span>
              <p className="text-2xl font-bold text-white">{waitingList.length}</p>
           </div>
           <div className="flex-1 bg-primary/10 border border-primary/30 rounded-lg p-3 min-w-[100px]">
-             <span className="text-xs font-medium text-primary uppercase tracking-wider">Receita</span>
+             <span className="text-xs font-medium text-primary uppercase tracking-wider">Ganhos</span>
              <p className="text-2xl font-bold text-white">R$ 320</p>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 px-4 py-4 flex flex-col gap-4">
-        <SectionHeader label="Em Atendimento" />
-        {activeService ? (
-          <article className="relative bg-surface-dark border-l-4 border-primary rounded-r-lg shadow-lg p-4">
-            <div className="flex justify-between items-start mb-3">
-              <div className="flex items-center gap-3">
-                <div className="h-12 w-12 rounded-full border-2 border-[#39282b]" style={{ backgroundImage: `url(${activeService.avatar})`, backgroundSize: 'cover' }} />
-                <div><h3 className="text-lg font-bold text-white">{activeService.name}</h3></div>
+      <main className="flex-1 px-4 py-4 space-y-6">
+        {/* Atendimento Atual */}
+        <section>
+          <SectionHeader label="Em Atendimento" />
+          {activeService ? (
+            <article className="relative bg-surface-dark border-l-4 border-emerald-500 rounded-r-lg shadow-lg p-4 animate-in fade-in duration-300">
+              <div className="flex justify-between items-start mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="h-14 w-14 rounded-full border-2 border-emerald-500/30 p-0.5">
+                    <div className="h-full w-full rounded-full bg-cover bg-center" style={{ backgroundImage: `url(${activeService.avatar})` }} />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <h3 className="text-lg font-bold text-white">{activeService.name}</h3>
+                      <span className="bg-emerald-500/10 text-emerald-500 text-[8px] font-black uppercase px-2 py-0.5 rounded border border-emerald-500/20 tracking-tighter">
+                        em atendimento
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#b99da1] font-medium uppercase tracking-wide">{activeService.service}</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <span className="text-xl font-black text-white">{activeService.arrivalTime}</span>
+                  <p className="text-[10px] text-emerald-500 font-bold uppercase tracking-widest">Iniciado</p>
+                </div>
               </div>
-              <span className="text-2xl font-bold text-white">{activeService.arrivalTime}</span>
+              <div className="flex gap-2">
+                <button onClick={handleFinalize} className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition-all active:scale-95 text-xs uppercase tracking-widest">Finalizar</button>
+                <button onClick={() => setIsPaymentModalOpen(true)} className="flex-1 bg-surface-dark text-white border border-[#39282b] font-bold py-3 rounded-xl hover:bg-[#3a2528] transition-all text-xs uppercase tracking-widest">Cobrar</button>
+              </div>
+            </article>
+          ) : (
+            <div className="bg-surface-dark/30 border-2 border-dashed border-[#39282b] rounded-xl p-10 flex flex-col items-center justify-center">
+              <span className="material-symbols-outlined text-5xl text-[#39282b] mb-2">person_off</span>
+              <p className="text-[#b99da1] text-sm font-medium">Cadeira Vazia</p>
             </div>
-            <div className="flex gap-2">
-              <button onClick={handleFinalize} className="flex-1 bg-primary text-white font-bold py-2.5 rounded">Finalizar</button>
-              <button onClick={() => setIsPaymentModalOpen(true)} className="flex-1 bg-[#3a2528] text-white border border-[#543b3f] font-medium py-2.5 rounded">Cobrar</button>
+          )}
+        </section>
+
+        {/* Fila de Espera */}
+        <section className="space-y-4">
+          <SectionHeader label="Fila de Espera" />
+          {waitingList.length > 0 ? (
+            <div className="space-y-3">
+              {waitingList.map((client) => (
+                <article key={client.id} className="relative bg-[#1e1617] border border-[#39282b] rounded-xl p-4 transition-all hover:border-gold/30">
+                  <div className="flex justify-between items-center">
+                    <div className="flex items-center gap-3">
+                      <div className="h-12 w-12 rounded-full border border-[#39282b] p-0.5">
+                        <div className="h-full w-full rounded-full bg-cover bg-center" style={{ backgroundImage: `url(${client.avatar})` }} />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2 mb-0.5">
+                          <h4 className="text-sm font-bold text-white">{client.name}</h4>
+                          <span className="bg-gold/10 text-gold text-[8px] font-black uppercase px-2 py-0.5 rounded border border-gold/20 tracking-tighter">
+                            em espera
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-[#b99da1] font-bold uppercase tracking-widest">{client.service}</p>
+                      </div>
+                    </div>
+                    <div className="flex flex-col items-end gap-2">
+                      <div className="text-right">
+                        <span className="text-sm font-bold text-white">{client.arrivalTime}</span>
+                        <p className="text-[8px] text-[#b99da1] font-bold uppercase tracking-tighter">Chegada</p>
+                      </div>
+                      <button 
+                        onClick={() => handleStartService(client.id)}
+                        className="bg-gold text-background-dark text-[10px] font-black uppercase px-3 py-1.5 rounded-lg hover:bg-gold-dim transition-all"
+                      >
+                        Iniciar
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
             </div>
-          </article>
-        ) : (
-          <div className="bg-surface-dark/50 border-2 border-dashed border-[#39282b] rounded-lg p-8 flex flex-col items-center justify-center">
-            <span className="material-symbols-outlined text-4xl text-[#39282b]">person_off</span>
-            <p className="text-[#b99da1] text-sm">Vazio</p>
-          </div>
-        )}
+          ) : (
+            <div className="py-8 text-center bg-surface-dark/10 rounded-xl border border-[#39282b]/50">
+              <p className="text-[#b99da1] text-xs font-bold uppercase tracking-widest">Ninguém aguardando</p>
+            </div>
+          )}
+        </section>
       </main>
 
-      {/* Botão FAB e Modais omitidos, mantidos do estado anterior */}
-      <button onClick={() => setIsManualAddModalOpen(true)} className="fixed right-4 bottom-24 z-30 h-14 w-14 rounded-full bg-primary text-white shadow-lg flex items-center justify-center"><span className="material-symbols-outlined text-3xl font-bold">add</span></button>
+      {/* Botão FAB para Adicionar Manualmente */}
+      <button 
+        onClick={() => setIsManualAddModalOpen(true)} 
+        className="fixed right-6 bottom-28 z-30 h-14 w-14 rounded-full bg-primary text-white shadow-2xl flex items-center justify-center transition-transform active:scale-90 border-4 border-background-dark"
+      >
+        <span className="material-symbols-outlined text-3xl font-bold">person_add</span>
+      </button>
       
+      {/* Modal de Adição Manual */}
       {isManualAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-          <form onSubmit={handleManualAdd} className="bg-surface-dark w-full max-w-[400px] rounded-2xl border border-gold/20 p-6">
-            <h2 className="text-white text-xl font-bold mb-4">Novo Cliente na Fila</h2>
-            <input autoFocus required value={newClientName} onChange={(e) => setNewClientName(e.target.value)} placeholder="Nome" className="w-full bg-background-dark border border-[#39282b] text-white p-4 rounded-xl mb-4" />
-            <div className="flex gap-3"><button type="button" onClick={() => setIsManualAddModalOpen(false)} className="flex-1 text-neutral-400">Cancelar</button><button type="submit" className="flex-1 bg-gold text-background-dark py-3 rounded-xl font-bold">Adicionar</button></div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <form onSubmit={handleManualAdd} className="bg-surface-dark w-full max-w-[400px] rounded-2xl border border-gold/20 p-8 shadow-2xl">
+            <div className="mb-6">
+              <h2 className="text-gold text-xs font-black uppercase tracking-widest mb-1">Novo Cliente</h2>
+              <p className="text-white text-xl font-bold">Adicionar à Fila</p>
+            </div>
+            
+            <div className="space-y-4 mb-8">
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-neutral-500 uppercase tracking-widest ml-1">Nome do Cliente</label>
+                <input 
+                  autoFocus required 
+                  value={newClientName} 
+                  onChange={(e) => setNewClientName(e.target.value)} 
+                  placeholder="Ex: Pedro Henrique" 
+                  className="w-full bg-background-dark border border-[#39282b] text-white p-4 rounded-xl focus:border-gold outline-none placeholder:text-neutral-700" 
+                />
+              </div>
+              
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-neutral-500 uppercase tracking-widest ml-1">Serviço Desejado</label>
+                <select 
+                  value={selectedService}
+                  onChange={(e) => setSelectedService(e.target.value)}
+                  className="w-full bg-background-dark border border-[#39282b] text-white p-4 rounded-xl focus:border-gold outline-none appearance-none"
+                >
+                  {serviceOptions.map(s => <option key={s.name} value={s.name}>{s.name} - R$ {s.price}</option>)}
+                </select>
+              </div>
+            </div>
+
+            <div className="flex gap-4">
+              <button 
+                type="button" 
+                onClick={() => setIsManualAddModalOpen(false)} 
+                className="flex-1 text-neutral-500 font-bold uppercase text-xs tracking-widest"
+              >
+                Cancelar
+              </button>
+              <button 
+                type="submit" 
+                className="flex-1 bg-gold text-background-dark py-4 rounded-xl font-black uppercase text-xs tracking-widest shadow-lg shadow-gold/20"
+              >
+                Confirmar
+              </button>
+            </div>
           </form>
         </div>
       )}
@@ -183,7 +304,10 @@ const QueueView: React.FC<QueueViewProps> = ({ onLogout }) => {
 };
 
 const SectionHeader: React.FC<{ label: string }> = ({ label }) => (
-  <div className="flex items-center gap-2 mt-4 mb-1"><div className="h-px bg-[#39282b] flex-1"></div><span className="text-xs font-bold text-[#b99da1] uppercase tracking-widest">{label}</span><div className="h-px bg-[#39282b] flex-1"></div></div>
+  <div className="flex items-center gap-3 mb-4">
+    <span className="text-[10px] font-black text-[#b99da1] uppercase tracking-[0.3em] whitespace-nowrap">{label}</span>
+    <div className="h-px bg-[#39282b] flex-1"></div>
+  </div>
 );
 
 export default QueueView;

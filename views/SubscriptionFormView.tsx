@@ -9,7 +9,7 @@ const SubscriptionFormView: React.FC = () => {
     <div className="flex flex-col min-h-screen">
       <header className="flex items-center justify-between px-4 py-4 z-10 bg-background-dark/95 backdrop-blur-sm sticky top-0 border-b border-[#39282b]">
         <button 
-          onClick={() => navigate(-1)}
+          onClick={() => navigate('/queue')}
           className="text-white p-2 hover:bg-white/5 rounded-full transition-colors flex items-center justify-center"
         >
           <span className="material-symbols-outlined text-2xl">arrow_back</span>
