@@ -8,13 +8,20 @@ const ClientBookingView: React.FC = () => {
   const [bookedTimes, setBookedTimes] = useState<string[]>([]);
   const [showSuccess, setShowSuccess] = useState(false);
 
-  // Simula buscar horários já agendados
   useEffect(() => {
-    const saved = localStorage.getItem('barber_appointments');
-    if (saved) {
-      const appointments = JSON.parse(saved);
-      setBookedTimes(appointments.map((a: any) => a.time));
-    }
+    const loadAppointments = () => {
+      const saved = localStorage.getItem('barber_appointments');
+      if (saved) {
+        const appointments = JSON.parse(saved);
+        // Filtra os agendamentos salvos para o "amanhã" simulado (conforme mock original)
+        // Em um app real, aqui buscaria pela data selecionada
+        setBookedTimes(appointments.map((a: any) => a.time));
+      }
+    };
+
+    loadAppointments();
+    window.addEventListener('storage', loadAppointments);
+    return () => window.removeEventListener('storage', loadAppointments);
   }, []);
 
   const timeSlots = [
@@ -25,25 +32,21 @@ const ClientBookingView: React.FC = () => {
 
   const handleConfirm = () => {
     if (!selectedTime) return;
-
-    // Salva no "banco de dados" compartilhado (localStorage)
     const newAppointment = {
       id: Math.random().toString(36).substr(2, 9),
       time: selectedTime,
+      date: new Date().toISOString().split('T')[0], // Hoje (para teste)
       clientName: 'Carlos Silva (Cliente)',
       service: 'Corte VIP',
       status: 'confirmed'
     };
-
     const current = localStorage.getItem('barber_appointments');
     const list = current ? JSON.parse(current) : [];
     list.push(newAppointment);
     localStorage.setItem('barber_appointments', JSON.stringify(list));
-
+    window.dispatchEvent(new Event('storage'));
     setShowSuccess(true);
-    setTimeout(() => {
-      navigate('/client-home');
-    }, 2000);
+    setTimeout(() => { navigate('/client-home'); }, 2000);
   };
 
   return (
@@ -54,7 +57,7 @@ const ClientBookingView: React.FC = () => {
         </button>
         <div>
           <h1 className="text-white font-bold text-lg">Escolha o Horário</h1>
-          <p className="text-gold text-[10px] font-bold uppercase tracking-widest">João Barbeiro • Amanhã</p>
+          <p className="text-gold text-[10px] font-bold uppercase tracking-widest">João Barbeiro • Status da Agenda</p>
         </div>
       </header>
 
@@ -69,16 +72,16 @@ const ClientBookingView: React.FC = () => {
                 key={time}
                 disabled={isBooked}
                 onClick={() => setSelectedTime(time)}
-                className={`py-4 rounded-xl border text-sm font-bold transition-all flex flex-col items-center gap-1 ${
+                className={`py-4 rounded-xl border text-[11px] font-black transition-all flex flex-col items-center gap-1 shadow-md ${
                   isBooked 
-                    ? 'bg-neutral-900 border-neutral-800 text-neutral-700 opacity-50' 
+                    ? 'bg-red-600/20 border-red-600/40 text-red-500 opacity-60' 
                     : isSelected
-                    ? 'bg-gold border-gold text-background-dark scale-105 shadow-lg shadow-gold/20'
-                    : 'bg-surface-dark border-[#39282b] text-white hover:border-gold/50'
+                    ? 'bg-gold border-gold text-background-dark scale-105 shadow-gold/20'
+                    : 'bg-green-600/10 border-green-600/30 text-green-500 hover:bg-green-600/20'
                 }`}
               >
                 {time}
-                <span className="text-[8px] uppercase tracking-tighter">
+                <span className="text-[8px] uppercase tracking-tighter font-bold">
                   {isBooked ? 'Ocupado' : 'Disponível'}
                 </span>
               </button>
@@ -91,36 +94,13 @@ const ClientBookingView: React.FC = () => {
         <button
           disabled={!selectedTime || showSuccess}
           onClick={handleConfirm}
-          className={`w-full py-4 rounded-xl font-black uppercase tracking-widest text-sm shadow-xl transition-all active:scale-95 flex items-center justify-center gap-2 ${
-            selectedTime 
-              ? 'bg-gold text-background-dark' 
-              : 'bg-neutral-800 text-neutral-600 border border-neutral-700'
+          className={`w-full py-4 rounded-xl font-black uppercase tracking-widest text-sm shadow-xl transition-all ${
+            selectedTime ? 'bg-gold text-background-dark' : 'bg-neutral-800 text-neutral-600'
           }`}
         >
-          {showSuccess ? (
-            <>
-              <span className="material-symbols-outlined">check_circle</span>
-              Agendado!
-            </>
-          ) : (
-            <>
-              Confirmar para {selectedTime || '--:--'}
-            </>
-          )}
+          {showSuccess ? 'Agendado com Sucesso!' : `Agendar para ${selectedTime || '--:--'}`}
         </button>
       </div>
-
-      {showSuccess && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md">
-           <div className="text-center animate-in zoom-in duration-300">
-              <div className="h-24 w-24 bg-gold rounded-full flex items-center justify-center mx-auto mb-6 shadow-[0_0_30px_rgba(197,160,89,0.4)]">
-                <span className="material-symbols-outlined text-background-dark text-5xl font-bold">event_available</span>
-              </div>
-              <h2 className="text-2xl font-black text-white uppercase italic tracking-wider">Sucesso!</h2>
-              <p className="text-neutral-400 mt-2">Seu horário foi reservado.</p>
-           </div>
-        </div>
-      )}
     </div>
   );
 };
